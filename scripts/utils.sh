@@ -9,11 +9,7 @@ IFS=$'\n\t'
 : "${S3_BUCKET:?        Need S3_BUCKET}"
 : "${S3_PREFIX:=backups}" # e.g. 'mysql-backups' or 'postgres-backups'
 : "${AWS_ENDPOINT_URL:?Need AWS_ENDPOINT_URL}"
-: "${AWS_ACCESS_KEY_ID:?    Need AWS_ACCESS_KEY_ID}"
-: "${AWS_SECRET_ACCESS_KEY:?Need AWS_SECRET_ACCESS_KEY}"
 : "${RETENTION_COUNT:=7}" # how many to keep
-
-export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 
 # ---- TRAP HANDLING ----
 cleanup() {
@@ -43,6 +39,15 @@ error() {
     echo "[$(date +'%Y-%m-%dT%H:%M:%S')] ❌ ERROR: $*" >&2
     exit 1
 }
+
+# Static access keys are optional. If both are unset, the AWS CLI uses the default
+# provider chain (e.g. IAM instance or task role, SSO profile, or credentials file).
+if [ -n "${AWS_ACCESS_KEY_ID:-}" ] || [ -n "${AWS_SECRET_ACCESS_KEY:-}" ]; then
+    if [ -z "${AWS_ACCESS_KEY_ID:-}" ] || [ -z "${AWS_SECRET_ACCESS_KEY:-}" ]; then
+        error "If using static AWS credentials, set both AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY (or omit both to use a role / default chain)"
+    fi
+    export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+fi
 
 # ---- COMMON S3 FUNCTIONS ----
 list_backups() {
