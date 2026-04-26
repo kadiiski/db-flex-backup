@@ -50,8 +50,8 @@ show_usage() {
     echo "  S3_BUCKET              S3 bucket name"
     echo "  S3_PREFIX              S3 prefix/path (default: 'backups')"
     echo "  AWS_ENDPOINT_URL       S3 endpoint URL"
-    echo "  AWS_ACCESS_KEY_ID      AWS access key"
-    echo "  AWS_SECRET_ACCESS_KEY  AWS secret key"
+    echo "  AWS_ACCESS_KEY_ID      AWS access key (optional; use IAM role if unset)"
+    echo "  AWS_SECRET_ACCESS_KEY  AWS secret (optional; use IAM role if unset)"
     echo "  RETENTION_COUNT        Number of backups to keep (default: 7)"
     echo
     echo "Examples:"

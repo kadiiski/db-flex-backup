@@ -46,6 +46,8 @@ docker run -d \
   kadiiski/mysql-s3-backup
 ```
 
+On AWS (EC2, ECS with a task role, EKS, etc.) you can omit `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` so the container uses the host’s IAM role. For static keys (e.g. local or MinIO), set both variables.
+
 ## Environment Variables
 
 ### Database Type Configuration
@@ -81,8 +83,10 @@ docker run -d \
 | `S3_BUCKET` | S3 bucket name | - | Yes |
 | `S3_PREFIX` | S3 prefix/path | `backups` | No |
 | `AWS_ENDPOINT_URL` | S3 endpoint URL | - | Yes |
-| `AWS_ACCESS_KEY_ID` | AWS access key | - | Yes |
-| `AWS_SECRET_ACCESS_KEY` | AWS secret key | - | Yes |
+| `AWS_ACCESS_KEY_ID` | Static access key (optional) | - | No* |
+| `AWS_SECRET_ACCESS_KEY` | Static secret key (optional) | - | No* |
+
+\* If you set one of `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, you must set both. If neither is set, the AWS CLI resolves credentials from the [default chain](https://docs.aws.amazon.com/sdkref/latest/guide/access.html) (instance role, task role, shared config, etc.).
 
 ### Scheduling & Retention
 
